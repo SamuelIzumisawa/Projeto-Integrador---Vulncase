@@ -46,20 +46,22 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-Para subir o servidor em desenvolvimento:
+Para subir o servidor localmente:
 
 ```bash
-DJANGO_DEBUG=1 DJANGO_SECRET_KEY="dev-local-key" python manage.py runserver
+DJANGO_DEBUG=1 python manage.py runserver
 ```
+
+*(Caso não informe `DJANGO_SECRET_KEY`, uma chave aleatória é gerada automaticamente em memória a cada inicialização.)*
 
 Acesse:
 - Aplicação: `http://127.0.0.1:8000/`
 - Admin Django: `http://127.0.0.1:8000/admin/`
 
-### Variáveis de ambiente
+### Variáveis de ambiente (opcionais em desenvolvimento)
 
-- `DJANGO_SECRET_KEY`: chave secreta da aplicação (se não informada, gera uma efêmera a cada reinício).
-- `DJANGO_DEBUG`: `0` por padrão; use `1` apenas em desenvolvimento.
+- `DJANGO_SECRET_KEY`: chave secreta da aplicação (gerada automaticamente com `secrets.token_urlsafe(50)` se omitida).
+- `DJANGO_DEBUG`: `0` por padrão; use `1` em desenvolvimento local.
 - `DJANGO_ALLOWED_HOSTS`: hosts permitidos separados por vírgula (padrão: `localhost,127.0.0.1`).
 - `DJANGO_HTTPS`: com `DJANGO_DEBUG=0`, defina `1` para ativar cookies `Secure` e `HSTS`.
 
