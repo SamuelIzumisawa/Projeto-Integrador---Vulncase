@@ -1,0 +1,113 @@
+{% extends "core/base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <p class="subtitle">
+      <span class="badge badge-neutral">{{ project.get_kind_display }}</span>
+      {% if project.target %}<span class="mono">{{ project.target }}</span>{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    {% if role == 'admin' or role == 'analyst' %}
+    <a href="{% url 'finding_create' %}?project={{ project.pk }}" class="btn btn-primary">+ Novo achado</a>
+    <a href="{% url 'project_edit' project.pk %}" class="btn">Editar</a>
+    {% endif %}
+    <a href="{% url 'report_html' project.pk %}" class="btn">Relatório HTML</a>
+    <a href="{% url 'report_markdown' project.pk %}" class="btn">Baixar Markdown</a>
+    {% if role == 'admin' %}
+    <a href="{% url 'project_delete' project.pk %}" class="btn btn-danger">Excluir</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if project.description %}
+<section class="card">
+  <h2>Descrição do ativo</h2>
+  <p class="prose">{{ project.description }}</p>
+</section>
+{% endif %}
+
+<section class="grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Total de achados</div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-sub">{{ open_count }} em aberto</div>
+  </div>
+  <div class="card">
+    <h3>Por severidade</h3>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          {% for label, count in by_sev.items %}
+          <tr>
+            <td>{{ label }}</td>
+            <td><strong>{{ count }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Por status</h3>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          {% for label, count in by_status.items %}
+          <tr>
+            <td>{{ label }}</td>
+            <td><strong>{{ count }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Achados do projeto</h2>
+  {% if findings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Título</th>
+          <th>Severidade</th>
+          <th>Status</th>
+          <th>Categoria</th>
+          <th>Responsável</th>
+          <th>CWE / CVE</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in findings %}
+        <tr>
+          <td class="mono muted">#{{ f.pk }}</td>
+          <td><a href="{% url 'finding_detail' f.pk %}"><strong>{{ f.title }}</strong></a></td>
+          <td><span class="badge sev-{{ f.severity }}">{{ f.get_severity_display }}</span></td>
+          <td><span class="badge st-{{ f.status }}">{{ f.get_status_display }}</span></td>
+          <td>{{ f.get_category_display }}</td>
+          <td>{{ f.assignee|default:"—" }}</td>
+          <td class="mono muted">
+            {% if f.cwe or f.cve %}{{ f.cwe }}{% if f.cwe and f.cve %} · {% endif %}{{ f.cve }}{% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Nenhum achado registrado para este projeto.</p>
+    {% if role == 'admin' or role == 'analyst' %}
+    <a href="{% url 'finding_create' %}?project={{ project.pk }}" class="btn btn-primary">Registrar primeiro achado</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

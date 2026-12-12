@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}Nova evidência — Achado #{{ finding.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Anexar evidência</h1>
+    <p class="subtitle">Achado #{{ finding.pk }} — {{ finding.title }}</p>
+  </div>
+  <div class="actions">
+    <a href="{% url 'finding_detail' finding.pk %}" class="btn">Voltar</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if form.non_field_errors %}
+  <div class="alert alert-error">
+    {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.name == 'file' %}
+      <span class="help-text">Máximo 5 MB. Extensões aceitas: .png, .jpg, .jpeg, .txt, .log, .pdf, .xml, .json, .csv.</span>
+      {% endif %}
+      {% if field.errors %}
+      <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Anexar evidência</button>
+      <a href="{% url 'finding_detail' finding.pk %}" class="btn">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

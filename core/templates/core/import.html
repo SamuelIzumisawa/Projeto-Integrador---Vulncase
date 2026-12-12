@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% block title %}Importar achados{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Importar achados</h1>
+    <p class="subtitle">Importe vulnerabilidades em lote a partir de JSON, CSV ou XML do Nmap</p>
+  </div>
+  <div class="actions">
+    <a href="{% url 'finding_list' %}" class="btn">Voltar</a>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Enviar arquivo</h2>
+    {% if form.non_field_errors %}
+    <div class="alert alert-error">
+      {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.name == 'file' %}
+        <span class="help-text">Tamanho máximo: 1 MB (até 500 linhas por importação; duplicados são ignorados automaticamente).</span>
+        {% endif %}
+        {% if field.errors %}
+        <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Importar achados</button>
+        <a href="{% url 'finding_list' %}" class="btn">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Formatos aceitos</h2>
+
+    <h3>JSON</h3>
+    <pre class="code-block">[
+  {
+    "title": "XSS refletido na busca",
+    "severity": "high",
+    "category": "xss",
+    "cwe": "CWE-79",
+    "cve": "CVE-2024-12345",
+    "description": "Parâmetro q refletido sem escape.",
+    "recommendation": "Aplicar escape contextual e CSP."
+  }
+]</pre>
+
+    <h3>CSV</h3>
+    <pre class="code-block">title,severity,category,cwe,cve,description,recommendation
+"SQL Injection no login",critical,sqli,CWE-89,CVE-2024-54321,"Concatenação direta","Usar consultas parametrizadas"</pre>
+
+    <h3>Nmap XML</h3>
+    <pre class="code-block">nmap -sV -oX scan.xml 192.168.1.10</pre>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+{% block title %}Projetos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Projetos e ativos</h1>
+    <p class="subtitle">Aplicações, redes e repositórios sob avaliação de segurança</p>
+  </div>
+  {% if role == 'admin' or role == 'analyst' %}
+  <div class="actions">
+    <a href="{% url 'project_create' %}" class="btn btn-primary">+ Novo projeto</a>
+  </div>
+  {% endif %}
+</div>
+
+<section class="card">
+  {% if projects %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Tipo de ativo</th>
+          <th>Alvo</th>
+          <th>Em aberto</th>
+          <th>Total de achados</th>
+          <th>Relatórios</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+        <tr>
+          <td>
+            <a href="{% url 'project_detail' p.pk %}"><strong>{{ p.name }}</strong></a>
+            {% if p.description %}
+            <div class="muted">{{ p.description|truncatechars:100 }}</div>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-neutral">{{ p.get_kind_display }}</span></td>
+          <td class="mono muted">{{ p.target|default:"—" }}</td>
+          <td><strong>{{ p.open_n }}</strong></td>
+          <td>{{ p.total }}</td>
+          <td>
+            <div class="actions">
+              <a href="{% url 'report_html' p.pk %}" class="btn btn-sm">HTML</a>
+              <a href="{% url 'report_markdown' p.pk %}" class="btn btn-sm">MD</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Nenhum projeto cadastrado.</p>
+    {% if role == 'admin' or role == 'analyst' %}
+    <a href="{% url 'project_create' %}" class="btn btn-primary">Cadastrar primeiro projeto</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

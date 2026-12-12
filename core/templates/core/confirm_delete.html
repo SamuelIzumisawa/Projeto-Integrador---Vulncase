@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Confirmar exclusão{% endblock %}
+
+{% block content %}
+<section class="card confirm-card">
+  <h1>Confirmar exclusão</h1>
+  <p>Tem certeza que deseja excluir <strong>{{ what }}</strong>? Esta ação não pode ser desfeita.</p>
+
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sim, excluir</button>
+    <a href="{% url back back_pk %}" class="btn">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Visão geral dos ativos avaliados e vulnerabilidades registradas</p>
+  </div>
+  {% if role == 'admin' or role == 'analyst' %}
+  <div class="actions">
+    <a href="{% url 'finding_create' %}" class="btn btn-primary">+ Novo achado</a>
+    <a href="{% url 'project_create' %}" class="btn">+ Novo projeto</a>
+    <a href="{% url 'import_findings' %}" class="btn">Importar</a>
+  </div>
+  {% endif %}
+</div>
+
+<section class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Projetos / Ativos</div>
+    <div class="stat-value">{{ project_count }}</div>
+    <div class="stat-sub"><a href="{% url 'project_list' %}">Ver todos os projetos</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total de achados</div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-sub"><a href="{% url 'finding_list' %}">Explorar achados</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Encerrados</div>
+    <div class="stat-value">{{ closed }}</div>
+    <div class="stat-sub">Corrigidos, aceitos ou falsos positivos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Taxa de resolução</div>
+    <div class="stat-value">{{ rate }}%</div>
+    <div class="stat-sub">{{ closed }} de {{ total }} achados</div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Achados por severidade</h2>
+    <div class="bar-list">
+      {% for b in sev_bars %}
+      <div class="bar-row">
+        <span class="bar-label">{{ b.label }}</span>
+        <progress class="bar-progress bar-{{ b.key }}" value="{{ b.pct }}" max="100" aria-label="{{ b.label }}: {{ b.n }}"></progress>
+        <span class="bar-count">{{ b.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Achados por status</h2>
+    <div class="bar-list">
+      {% for b in status_bars %}
+      <div class="bar-row">
+        <span class="bar-label">{{ b.label }}</span>
+        <progress class="bar-progress bar-{{ b.key }}" value="{{ b.pct }}" max="100" aria-label="{{ b.label }}: {{ b.n }}"></progress>
+        <span class="bar-count">{{ b.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Críticos e altos em aberto</h2>
+    {% if urgent %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Achado</th>
+            <th>Projeto</th>
+            <th>Severidade</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in urgent %}
+          <tr>
+            <td><a href="{% url 'finding_detail' f.pk %}">#{{ f.pk }} {{ f.title }}</a></td>
+            <td><a href="{% url 'project_detail' f.project.pk %}">{{ f.project.name }}</a></td>
+            <td><span class="badge sev-{{ f.severity }}">{{ f.get_severity_display }}</span></td>
+            <td><span class="badge st-{{ f.status }}">{{ f.get_status_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">Nenhum achado crítico ou alto em aberto.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Atribuídos a mim</h2>
+    {% if mine %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Achado</th>
+            <th>Projeto</th>
+            <th>Severidade</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in mine %}
+          <tr>
+            <td><a href="{% url 'finding_detail' f.pk %}">#{{ f.pk }} {{ f.title }}</a></td>
+            <td><a href="{% url 'project_detail' f.project.pk %}">{{ f.project.name }}</a></td>
+            <td><span class="badge sev-{{ f.severity }}">{{ f.get_severity_display }}</span></td>
+            <td><span class="badge st-{{ f.status }}">{{ f.get_status_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">Nenhum achado pendente atribuído a você.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="page-header">
+    <h2>Projetos com mais pendências</h2>
+    <a href="{% url 'project_list' %}" class="btn btn-sm">Ver todos</a>
+  </div>
+  {% if projects %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Projeto</th>
+          <th>Tipo</th>
+          <th>Alvo</th>
+          <th>Em aberto</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+        <tr>
+          <td><a href="{% url 'project_detail' p.pk %}">{{ p.name }}</a></td>
+          <td><span class="badge badge-neutral">{{ p.get_kind_display }}</span></td>
+          <td class="mono muted">{{ p.target|default:"—" }}</td>
+          <td><strong>{{ p.open_n }}</strong></td>
+          <td>{{ p.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">Nenhum projeto cadastrado ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}

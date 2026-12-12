@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+{% block title %}Relatório — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Relatório de vulnerabilidades — {{ project.name }}</h1>
+    <p class="subtitle">
+      {{ project.get_kind_display }}
+      {% if project.target %}· <span class="mono">{{ project.target }}</span>{% endif %}
+      · Gerado em {{ generated|date:"d/m/Y H:i" }}
+    </p>
+  </div>
+  <div class="actions no-print">
+    <button type="button" id="print-report-btn" class="btn btn-primary">Imprimir / PDF</button>
+    <a href="{% url 'report_markdown' project.pk %}" class="btn">Baixar Markdown</a>
+    <a href="{% url 'project_detail' project.pk %}" class="btn">Voltar ao projeto</a>
+  </div>
+</div>
+
+<section class="grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Total de achados</div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-sub">{{ open_count }} em aberto</div>
+  </div>
+  <div class="card">
+    <h3>Resumo por severidade</h3>
+    <table>
+      <tbody>
+        {% for label, count in by_sev.items %}
+        <tr><td>{{ label }}</td><td><strong>{{ count }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Resumo por status</h3>
+    <table>
+      <tbody>
+        {% for label, count in by_status.items %}
+        <tr><td>{{ label }}</td><td><strong>{{ count }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Achados detalhados</h2>
+  {% if findings %}
+    {% for f in findings %}
+    <article class="report-finding">
+      <div class="report-finding-head">
+        <h3>#{{ f.pk }} — {{ f.title }}</h3>
+        <div class="actions">
+          <span class="badge sev-{{ f.severity }}">{{ f.get_severity_display }}</span>
+          <span class="badge st-{{ f.status }}">{{ f.get_status_display }}</span>
+        </div>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt>Categoria</dt>
+          <dd>{{ f.get_category_display }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Responsável</dt>
+          <dd>{{ f.assignee|default:"—" }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>OWASP Top 10</dt>
+          <dd>{{ f.get_owasp_display|default:"—" }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>CWE</dt>
+          <dd class="mono">{{ f.cwe|default:"—" }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>CVE</dt>
+          <dd class="mono">{{ f.cve|default:"—" }}</dd>
+        </div>
+      </dl>
+
+      <h3>Descrição</h3>
+      <p class="prose">{{ f.description }}</p>
+
+      <h3>Correção proposta</h3>
+      <p class="prose">{{ f.recommendation }}</p>
+    </article>
+    {% endfor %}
+  {% else %}
+  <p class="empty-state">Nenhum achado registrado para este projeto.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Ambientes virtuais
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Django / Dados locais e uploads
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Segredos e variáveis locais
+.env
+.env.*
+
+# Logs e arquivos temporários
+*.log
+.DS_Store

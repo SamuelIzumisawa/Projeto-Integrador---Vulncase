@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="subtitle">Defina as informações básicas do ativo avaliado</p>
+  </div>
+  <div class="actions">
+    <a href="{% url 'project_list' %}" class="btn">Voltar</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if form.non_field_errors %}
+  <div class="alert alert-error">
+    {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<span class="help-text">{{ field.help_text }}</span>{% endif %}
+      {% if field.errors %}
+      <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar projeto</button>
+      <a href="{% url 'project_list' %}" class="btn">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

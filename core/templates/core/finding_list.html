@@ -1,0 +1,139 @@
+{% extends "core/base.html" %}
+{% block title %}Achados{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Achados de segurança</h1>
+    <p class="subtitle">Filtre e acompanhe vulnerabilidades ordenadas por severidade</p>
+  </div>
+  {% if role == 'admin' or role == 'analyst' %}
+  <div class="actions">
+    <a href="{% url 'finding_create' %}" class="btn btn-primary">+ Novo achado</a>
+    <a href="{% url 'import_findings' %}" class="btn">Importar</a>
+  </div>
+  {% endif %}
+</div>
+
+<section class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-field">
+      <label for="filter-q">Busca</label>
+      <input type="search" id="filter-q" name="q" value="{{ f.q|default:'' }}" placeholder="Título, descrição, CWE ou CVE...">
+    </div>
+
+    <div class="form-field">
+      <label for="filter-project">Projeto</label>
+      <select id="filter-project" name="project">
+        <option value="">Todos</option>
+        {% for p in projects %}
+        <option value="{{ p.pk }}" {% if f.project == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-severity">Severidade</label>
+      <select id="filter-severity" name="severity">
+        <option value="">Todas</option>
+        {% for k, label in severities %}
+        <option value="{{ k }}" {% if f.severity == k %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-status">Status</label>
+      <select id="filter-status" name="status">
+        <option value="">Todos</option>
+        {% for k, label in statuses %}
+        <option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-category">Categoria</label>
+      <select id="filter-category" name="category">
+        <option value="">Todas</option>
+        {% for k, label in categories %}
+        <option value="{{ k }}" {% if f.category == k %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-assignee">Responsável</label>
+      <select id="filter-assignee" name="assignee">
+        <option value="">Todos</option>
+        {% for u in users %}
+        <option value="{{ u.pk }}" {% if f.assignee == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+      <a href="{% url 'finding_list' %}" class="btn">Limpar</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  {% if page.object_list %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Título</th>
+          <th>Projeto</th>
+          <th>Severidade</th>
+          <th>Status</th>
+          <th>Categoria</th>
+          <th>Responsável</th>
+          <th>CWE / CVE</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in page %}
+        <tr>
+          <td class="mono muted">#{{ item.pk }}</td>
+          <td><a href="{% url 'finding_detail' item.pk %}"><strong>{{ item.title }}</strong></a></td>
+          <td><a href="{% url 'project_detail' item.project.pk %}">{{ item.project.name }}</a></td>
+          <td><span class="badge sev-{{ item.severity }}">{{ item.get_severity_display }}</span></td>
+          <td><span class="badge st-{{ item.status }}">{{ item.get_status_display }}</span></td>
+          <td>{{ item.get_category_display }}</td>
+          <td>{{ item.assignee|default:"—" }}</td>
+          <td class="mono muted">
+            {% if item.cwe or item.cve %}{{ item.cwe }}{% if item.cwe and item.cve %} · {% endif %}{{ item.cve }}{% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Paginação">
+    <div>
+      Página <strong>{{ page.number }}</strong> de <strong>{{ page.paginator.num_pages }}</strong>
+      ({{ page.paginator.count }} achados)
+    </div>
+    <div class="actions">
+      {% if page.has_previous %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}" class="btn btn-sm">Anterior</a>
+      {% endif %}
+      {% if page.has_next %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}" class="btn btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <p>Nenhum achado encontrado com os filtros informados.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "core/base.html" %}
+{% block title %}Achado #{{ finding.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>#{{ finding.pk }} — {{ finding.title }}</h1>
+    <p class="subtitle">
+      Projeto: <a href="{% url 'project_detail' finding.project.pk %}">{{ finding.project.name }}</a>
+    </p>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+    <a href="{% url 'finding_edit' finding.pk %}" class="btn btn-primary">Editar</a>
+    <a href="{% url 'evidence_add' finding.pk %}" class="btn">+ Evidência</a>
+    {% endif %}
+    {% if role == 'admin' %}
+    <a href="{% url 'finding_delete' finding.pk %}" class="btn btn-danger">Excluir</a>
+    {% endif %}
+    <a href="{% url 'finding_list' %}" class="btn">Voltar</a>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="meta-grid">
+    <div class="meta-item">
+      <dt>Severidade</dt>
+      <dd><span class="badge sev-{{ finding.severity }}">{{ finding.get_severity_display }}</span></dd>
+    </div>
+    <div class="meta-item">
+      <dt>Status</dt>
+      <dd><span class="badge st-{{ finding.status }}">{{ finding.get_status_display }}</span></dd>
+    </div>
+    <div class="meta-item">
+      <dt>Categoria</dt>
+      <dd>{{ finding.get_category_display }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>Responsável</dt>
+      <dd>{{ finding.assignee|default:"Não atribuído" }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>OWASP Top 10</dt>
+      <dd>{{ finding.get_owasp_display|default:"—" }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>CWE</dt>
+      <dd class="mono">{{ finding.cwe|default:"—" }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>CVE</dt>
+      <dd class="mono">{{ finding.cve|default:"—" }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>Criado em</dt>
+      <dd>{{ finding.created_at|date:"d/m/Y H:i" }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>Atualizado em</dt>
+      <dd>{{ finding.updated_at|date:"d/m/Y H:i" }}</dd>
+    </div>
+  </dl>
+
+  <h2>Descrição</h2>
+  <p class="prose">{{ finding.description }}</p>
+</section>
+
+<section class="card">
+  <h2>Correção proposta</h2>
+  <p class="prose">{{ finding.recommendation }}</p>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="page-header">
+      <h2>Evidências ({{ evidences|length }})</h2>
+      {% if can_edit %}
+      <a href="{% url 'evidence_add' finding.pk %}" class="btn btn-sm">+ Anexar</a>
+      {% endif %}
+    </div>
+
+    {% if evidences %}
+      {% for ev in evidences %}
+      <article class="evidence-item">
+        <div class="item-meta">
+          <strong>{{ ev.description }}</strong>
+          <span>{{ ev.created_by|default:"—" }} · {{ ev.created_at|date:"d/m/Y H:i" }}</span>
+        </div>
+        {% if ev.text %}
+        <pre class="code-block">{{ ev.text }}</pre>
+        {% endif %}
+        {% if ev.file %}
+        <div class="form-actions">
+          <a href="{% url 'evidence_download' ev.pk %}" class="btn btn-sm">
+            Baixar arquivo{% if ev.original_name %}: {{ ev.original_name }}{% endif %}
+          </a>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    {% else %}
+    <p class="empty-state">Nenhuma evidência anexada.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Histórico de alterações</h2>
+    {% if history %}
+      {% for h in history %}
+      <article class="history-item">
+        <div class="item-meta">
+          <strong>{{ h.field }}</strong>
+          <span>{{ h.user|default:"sistema" }} · {{ h.at|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div>
+          {% if h.old %}
+          <span class="muted">{{ h.old }}</span> → <strong>{{ h.new }}</strong>
+          {% else %}
+          <strong>{{ h.new }}</strong>
+          {% endif %}
+        </div>
+        {% if h.comment %}
+        <div class="muted">Comentário: {{ h.comment }}</div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    {% else %}
+    <p class="empty-state">Nenhum registro de histórico.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
